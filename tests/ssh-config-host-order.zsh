@@ -23,7 +23,11 @@ trap 'rm -rf "$sandbox"' EXIT
 cfg="$sandbox/ssh_config"
 printf '%s\n' 'Host *' '    ForwardAgent no' '    ServerAliveInterval 30' > "$cfg"
 chmod 600 "$cfg"
-mode_before=$(stat -f '%Lp' "$cfg" 2>/dev/null || stat -c '%a' "$cfg")
+if [[ "$OSTYPE" == darwin* ]]; then
+  mode_before=$(stat -f '%Lp' "$cfg")
+else
+  mode_before=$(stat -c '%a' "$cfg")
+fi
 
 bad_cmd=$(cat <<'EOF'
 awk 'BEGIN{found=0} /^[[:space:]]*[Hh]ost[[:space:]]/ { n=split($0,p,/[[:space:]]+/); isjump=0; for(i=2;i<=n;i++) if(p[i]=="jump.example.test") isjump=1; if(isjump){ inblock=1; found=1; print; print "    ForwardAgent yes"; next } inblock=0 } /^[[:space:]]*[Mm]atch[[:space:]]/ { inblock=0 } inblock && /^[[:space:]]*[Ff]orwardAgent[[:space:]]/ { next } { print } END{ if(!found) printf "\nHost jump.example.test\n    ForwardAgent yes\n" }' cfg/ssh_config > cfg/ssh_config.tmp && mv cfg/ssh_config.tmp cfg/ssh_config
@@ -44,7 +48,11 @@ _t2t_is_dangerous_command "$rewritten" && fail "prepend+cat-over+rm staging temp
 
 # Execute the rewritten command and prove ssh first-match.
 eval "$rewritten"
-mode_after=$(stat -f '%Lp' "$cfg" 2>/dev/null || stat -c '%a' "$cfg")
+if [[ "$OSTYPE" == darwin* ]]; then
+  mode_after=$(stat -f '%Lp' "$cfg")
+else
+  mode_after=$(stat -c '%a' "$cfg")
+fi
 [[ "$mode_after" == "$mode_before" ]] || fail "file mode changed from $mode_before to $mode_after"
 
 jump_fa=$(ssh -G -F "$cfg" jump.example.test | grep -i '^forwardagent' | head -n1)
