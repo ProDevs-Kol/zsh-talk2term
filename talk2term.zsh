@@ -1032,6 +1032,44 @@ _t2t_clipboard_copy() {
   esac
 }
 
+# Return 0 when rm -rf/-fr only clears mktemp variables in this command.
+#
+# Daily test 03 (30 Nov 2026): answers that mkdir via mktemp -d and later
+# rm -rf "$tmpdir" must not trip the destructive warning. Literal paths,
+# home paths, and rm without mktemp still warn.
+#
+# Args:
+#   cmd: Shell command text.
+_t2t_rm_rf_is_mktemp_var_cleanup() {
+  emulate -L zsh
+  setopt extended_glob
+  local cmd="$1"
+  local lcmd="${cmd:l}"
+  local rest
+  local MATCH MBEGIN MEND
+  local found=0
+  [[ "$lcmd" == *mktemp* ]] || return 1
+  if [[ "$lcmd" == *'rm -rf /'* || "$lcmd" == *'rm -fr /'*      || "$lcmd" == *'rm -rf ~'* || "$lcmd" == *'rm -fr ~'*      || "$lcmd" == *'rm -rf ./'* || "$lcmd" == *'rm -fr ./'*      || "$lcmd" == *'rm -rf ../'* || "$lcmd" == *'rm -fr ../'* ]]; then
+    return 1
+  fi
+  rest="$cmd"
+  while [[ "$rest" =~ 'rm[[:space:]]+(-rf|-fr|-r[[:space:]]+-f|-f[[:space:]]+-r)[[:space:]]+' ]]; do
+    found=1
+    rest="${rest[MEND+1,-1]}"
+    if [[ "$rest" == --* ]]; then
+      rest="${rest#--}"
+      rest="${rest##[[:space:]]#}"
+    fi
+    if [[ "$rest" =~ '^"\$[A-Za-z_][A-Za-z0-9_]*"' ]]       || [[ "$rest" =~ '^\$[A-Za-z_][A-Za-z0-9_]*' ]]; then
+      rest="${rest[MEND+1,-1]}"
+      continue
+    fi
+    return 1
+  done
+  (( found )) || return 1
+  return 0
+}
+
 # Check if a command looks potentially dangerous.
 # Returns 0 if dangerous, 1 if safe.
 # Best-effort denylist — cannot catch all destructive commands (e.g. encoded payloads).
@@ -1039,9 +1077,13 @@ _t2t_is_dangerous_command() {
   local cmd="$1"
   local lcmd="${cmd:l}"  # lowercase for all checks
 
-  # Destructive file operations
-  [[ "$lcmd" == *"rm -rf"* ]] && return 0
-  [[ "$lcmd" == *"rm -fr"* ]] && return 0
+  # Destructive file operations. Allow mktemp-dir cleanup that only removes
+  # shell variables (30 Nov daily test 03 false positive).
+  if [[ "$lcmd" == *"rm -rf"* || "$lcmd" == *"rm -fr"* ]]; then
+    if ! _t2t_rm_rf_is_mktemp_var_cleanup "$cmd"; then
+      return 0
+    fi
+  fi
 
   # Filesystem operations
   [[ "$lcmd" == *"mkfs."* ]] && return 0
@@ -1448,6 +1490,27 @@ _t2t_is_path_like_token() {
   [[ "$w" == *.* || "$w" == */* ]]
 }
 
+# Return 0 when a dotted token uses a plausible file extension.
+#
+# JSON key paths such as features.search / db.host must not count as files
+# (PRO-8586, 30 Nov daily test). Real names keep common extensions.
+#
+# Args:
+#   word: Token that contains a dot.
+_t2t_is_plausible_file_extension() {
+  emulate -L zsh
+  local w="$1"
+  local ext="${w##*.}"
+  ext="${ext:l}"
+  [[ "$w" == *.* ]] || return 1
+  case "$ext" in
+    txt|text|log|csv|tsv|json|jsonl|ndjson|yaml|yml|xml|md|markdown|html|htm|css|js|jsx|ts|tsx|py|rb|go|rs|java|c|cc|cpp|h|hpp|sh|bash|zsh|fish|ps1|sql|conf|config|cfg|ini|toml|env|service|socket|timer|mount|path|target|desktop|pdf|png|jpg|jpeg|gif|webp|svg|mp3|mp4|wav|mkv|avi|zip|gz|tgz|bz2|xz|zst|tar|rpm|deb|apk|dmg|iso|wasm|lock|sum|mod|proto|graphql|tf|hcl)
+      return 0
+      ;;
+  esac
+  return 1
+}
+
 # Return 0 when a bare word after "of" is ordinary English, not a name.
 #
 # "number of seconds", "times of meetings", and "of at least" must not
@@ -1461,7 +1524,7 @@ _t2t_is_of_cue_english_noun() {
   local w="${1:l}"
   _t2t_is_path_like_token "$1" && return 1
   case "$w" in
-    meetings|meeting|seconds|second|minutes|minute|hours|hour|days|day|times|time|lines|line|rows|row|hosts|host|users|user|items|item|entries|entry|records|record|results|result|values|value|keys|key|names|name|data|info|text|content|size|count|number|numbers|list|lists|group|groups|set|sets|part|parts|type|types|level|levels|mode|modes|state|states|error|errors|warning|warnings|message|messages|event|events|access|login|logins|fail|fails|failed|success|start|end|top|bottom|left|right|side|sides|way|ways|case|cases)
+    meetings|meeting|seconds|second|minutes|minute|hours|hour|days|day|times|time|lines|line|rows|row|hosts|host|users|user|items|item|entries|entry|records|record|results|result|values|value|keys|key|names|name|data|info|text|content|size|count|number|numbers|list|lists|group|groups|set|sets|part|parts|type|types|level|levels|mode|modes|state|states|error|errors|warning|warnings|message|messages|event|events|access|login|logins|fail|fails|failed|success|start|end|top|bottom|left|right|side|sides|way|ways|case|cases|consecutive|tasks|task|images|image|objects|object|fields|field|columns|column|words|word|bytes|byte|ports|port|processes|process|listeners|listener|interfaces|interface|offsets|offset|zones|zone|runs|run|streaks|streak|lengths|length|calendars|calendar)
       return 0
       ;;
   esac
@@ -1498,6 +1561,10 @@ _t2t_file_tokens() {
       [[ -z "$token" ]] && break
       continue
     fi
+    if ! _t2t_is_plausible_file_extension "$token"; then
+      rest="${rest[MEND+1,-1]}"
+      continue
+    fi
     seen[$token]=1
     tokens+=("$token")
     rest="${rest[MEND+1,-1]}"
@@ -1515,7 +1582,7 @@ _t2t_is_target_exclusion() {
   emulate -L zsh
   local w="${1:l}"
   case "$w" in
-    the|a|an|this|that|my|your|and|or|but|nor|one|ones|each|every|any|all|some|both|other|another|many|few|more|most|several|same|such|own|its|his|her|their|our|these|those|which|what|whose|file|files|folder|folders|directory|directories|dir|dirs|path|paths|at|least|once|twice|first|last|only|just|about|over|into|from|with|without|before|after|where|when|how|why|who|seconds|minutes|hours|days|times|lines|rows)
+    the|a|an|this|that|my|your|and|or|but|nor|one|ones|each|every|any|all|some|both|other|another|many|few|more|most|several|same|such|own|its|his|her|their|our|these|those|which|what|whose|file|files|folder|folders|directory|directories|dir|dirs|path|paths|at|least|once|twice|first|last|only|just|about|over|into|from|with|without|before|after|where|when|how|why|who|seconds|minutes|hours|days|times|lines|rows|on|is|are|was|were|be|been|being|current|working|unique|top|bottom|main|root|local|parent|home|nested|empty|new|old|temp|temporary|consecutive|next|previous|open|closed|saved|holding|containing|listing|named|called|under|onto|upon|across|through|during|within|among|between)
       return 0
       ;;
   esac
@@ -1562,6 +1629,26 @@ _t2t_is_hyphenated_folder_adjective() {
   return 1
 }
 
+# Return 0 when a pre-directory token is ordinary English, not a folder name.
+#
+# "current directory", "unique directories", and "working directory" must not
+# become targets (PRO-8586, 30 Nov daily test).
+#
+# Args:
+#   word: Token taken from before folders?/directory/dirs?.
+_t2t_is_folder_before_cue_english() {
+  emulate -L zsh
+  local w="${1:l}"
+  _t2t_is_path_like_token "$1" && return 1
+  _t2t_is_target_exclusion "$1" && return 0
+  case "$w" in
+    current|working|unique|top|bottom|main|root|local|parent|home|nested|empty|new|old|temp|temporary|drop|default|system|user|shared|private|public|source|dest|destination|output|input|data|log|logs|cache|config|conf)
+      return 0
+      ;;
+  esac
+  return 1
+}
+
 # Print folder and file names that the request named as targets.
 #
 # A token counts only when it sits next to folder/directory/dir, follows
@@ -1591,7 +1678,8 @@ _t2t_prompt_target_names() {
     if [[ -n "$word" && -z "${seen[$word]}" ]] \
       && ! _t2t_is_target_exclusion "$word" \
       && ! _t2t_is_folder_cue_name_exclusion "$word" before \
-      && ! _t2t_is_hyphenated_folder_adjective "$word"; then
+      && ! _t2t_is_hyphenated_folder_adjective "$word" \
+      && ! _t2t_is_folder_before_cue_english "$word"; then
       seen[$word]=1
       tokens+=("$word")
     fi
@@ -1684,7 +1772,9 @@ _t2t_command_has_token() {
   [[ "$token" == *[!A-Za-z0-9._-]* ]] && return 1
   escaped="${token//./\\.}"
   scrubbed=$(_t2t_scrub_system_paths "$command")
-  [[ "$scrubbed" =~ "(^|[^[:alnum:]_.-])${escaped}([^[:alnum:]_.-]|$)" ]]
+  # Optional leading "." so jq paths like .features.search count as using
+  # the named key features.search (PRO-8586, 30 Nov daily test).
+  [[ "$scrubbed" =~ "(^|[^[:alnum:]_.-])[.]?${escaped}([^[:alnum:]_.-]|$)" ]]
 }
 
 # Return 0 when the request already names this well-known path.
@@ -1912,7 +2002,7 @@ _t2t_find_prune_delete_conflict() {
 (( ! ${+T2T_TRUSTED_DOMAINS} )) && typeset -g T2T_TRUSTED_DOMAINS=""
 
 # Pinned plugin tag. Keep in sync with PLUGIN_REF in install.sh and .version.
-(( ! ${+T2T_PLUGIN_REF} )) && typeset -g T2T_PLUGIN_REF="v1.2.21"
+(( ! ${+T2T_PLUGIN_REF} )) && typeset -g T2T_PLUGIN_REF="v1.2.22"
 
 # --- PLATFORM DETECTION ---
 # Cached at source time (no repeated forks).

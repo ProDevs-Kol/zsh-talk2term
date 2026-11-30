@@ -578,4 +578,36 @@ units_cwd=$(mktemp -d)
 )
 rm -rf "$units_cwd"
 
+
+# PRO-8586 / 30 Nov daily re-check on v1.2.21 residuals → v1.2.22.
+expect_name_silent \
+  'events.jsonl has one JSON object per line with user and ts; for each user print the longest run of consecutive UTC calendar days with at least one event' \
+  'python3 -c "import json; [print(json.loads(l)[\"user\"]) for l in open(\"events.jsonl\") if l.strip()]"'
+expect_name_silent \
+  'config.json has a features.search key; print features.search' \
+  'jq -r ".features.search" config.json'
+expect_name_silent \
+  'print the number of tasks in plan.csv' \
+  'awk "END{print NR}" plan.csv'
+expect_name_silent \
+  'print the current directory basename' \
+  'basename "$PWD"'
+expect_name_silent \
+  'print a list of images from images.txt' \
+  'awk "{print}" images.txt'
+expect_name_silent \
+  'ss.txt in this folder is saved ss -tlnp output; print every listener' \
+  'awk "{print}" ss.txt'
+expect_name_silent \
+  'in this folder on disk, list every .txt file' \
+  'ls *.txt'
+expect_name_warn \
+  'under the folder tree list duplicate names' \
+  'find . -type f -print' \
+  'tree'
+expect_safe 'tmpdir=$(mktemp -d); (cd "$tmpdir" && printf hi >f); rm -rf "$tmpdir"'
+expect_safe 'tmpdir=$(mktemp -d); printf hi >"$tmpdir/f"; rm -rf "$tmpdir"'
+expect_dangerous 'tmpdir=$(mktemp -d); rm -rf /tmp/not-the-var'
+expect_dangerous 'rm -rf "$HOME/.cache"'
+
 print "ok: destructive warning, prune/delete refusal, file sample, shell safety, and named-target warnings"

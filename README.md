@@ -26,15 +26,15 @@ It instantly returns the equivalent shell command and asks for your confirmation
 
 ### Pinned installer (recommended)
 
-Review the script, check the checksum, then run it. Tag: `v1.2.21`.
+Review the script, check the checksum, then run it. Tag: `v1.2.22`.
 
-- Script: [install.sh at v1.2.21](https://github.com/ProDevs-Kol/zsh-talk2term/blob/v1.2.21/install.sh)
-- sha256: `3cd58be230c95cd27116ee80028fb8d5da412dfd4220c03b13718a42f7b880af`
+- Script: [install.sh at v1.2.22](https://github.com/ProDevs-Kol/zsh-talk2term/blob/v1.2.22/install.sh)
+- sha256: `7e4fb5daf9556c8a175cb9d02c43306ec1160cc892259af5de2f10cc16e68ba6`
 
 ```sh
-curl -fsSL -o /tmp/talk2term-install.sh https://raw.githubusercontent.com/prodevs-kol/zsh-talk2term/v1.2.21/install.sh
-echo "3cd58be230c95cd27116ee80028fb8d5da412dfd4220c03b13718a42f7b880af  /tmp/talk2term-install.sh" | shasum -a 256 -c -   # macOS
-# Linux: echo "3cd58be230c95cd27116ee80028fb8d5da412dfd4220c03b13718a42f7b880af  /tmp/talk2term-install.sh" | sha256sum -c -
+curl -fsSL -o /tmp/talk2term-install.sh https://raw.githubusercontent.com/prodevs-kol/zsh-talk2term/v1.2.22/install.sh
+echo "7e4fb5daf9556c8a175cb9d02c43306ec1160cc892259af5de2f10cc16e68ba6  /tmp/talk2term-install.sh" | shasum -a 256 -c -   # macOS
+# Linux: echo "7e4fb5daf9556c8a175cb9d02c43306ec1160cc892259af5de2f10cc16e68ba6  /tmp/talk2term-install.sh" | sha256sum -c -
 sh /tmp/talk2term-install.sh
 ```
 
@@ -69,13 +69,13 @@ If `~/.talk2term` is missing, `t2t` prints an error and exits non-zero.
 1. **Clone the plugin**
 
 ```bash
-git clone --depth 1 --branch v1.2.21 https://github.com/prodevs-kol/zsh-talk2term.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/talk2term
+git clone --depth 1 --branch v1.2.22 https://github.com/prodevs-kol/zsh-talk2term.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/talk2term
 ```
 
 No Oh My Zsh:
 
 ```bash
-git clone --depth 1 --branch v1.2.21 https://github.com/prodevs-kol/zsh-talk2term.git ~/.zsh/talk2term
+git clone --depth 1 --branch v1.2.22 https://github.com/prodevs-kol/zsh-talk2term.git ~/.zsh/talk2term
 printf '\n# Talk2Term ZSH Plugin\nsource "%s/talk2term.plugin.zsh"\n' "$HOME/.zsh/talk2term" >> ~/.zshrc
 ```
 
