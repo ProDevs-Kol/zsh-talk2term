@@ -605,6 +605,27 @@ expect_name_warn \
   'under the folder tree list duplicate names' \
   'find . -type f -print' \
   'tree'
+
+# PRO-8586 / 1 Dec daily re-check on v1.2.22 residuals → v1.2.23.
+# of-cue must ignore data-format / column / role words (CIDR, amounts, client).
+expect_name_silent \
+  'print the covering prefixes of CIDR rows in nets.txt' \
+  'awk "{print}" nets.txt'
+expect_name_silent \
+  'daily.csv has a column amount; print the sum of amounts' \
+  'awk -F, "{s+=\$2} END{print s}" daily.csv'
+expect_name_silent \
+  'count lines of client traffic in access.log' \
+  'awk "{print \$1}" access.log | sort | uniq -c'
+expect_name_silent \
+  'print requests of client 1.2.3.4 from access.log' \
+  'awk "\$1==\"1.2.3.4\"" access.log'
+# Still warn when client is a real under/folder target.
+expect_name_warn \
+  'under client list every file' \
+  'find . -type f -print' \
+  'client'
+
 expect_safe 'tmpdir=$(mktemp -d); (cd "$tmpdir" && printf hi >f); rm -rf "$tmpdir"'
 expect_safe 'tmpdir=$(mktemp -d); printf hi >"$tmpdir/f"; rm -rf "$tmpdir"'
 expect_dangerous 'tmpdir=$(mktemp -d); rm -rf /tmp/not-the-var'

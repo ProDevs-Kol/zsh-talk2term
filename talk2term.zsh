@@ -1513,9 +1513,9 @@ _t2t_is_plausible_file_extension() {
 
 # Return 0 when a bare word after "of" is ordinary English, not a name.
 #
-# "number of seconds", "times of meetings", and "of at least" must not
-# become targets (PRO-8586). Coined names like sshdir still count.
-# Path-like tokens are never treated as English here.
+# "number of seconds", "times of meetings", "sum of amounts", "of CIDR",
+# and "of client IP" must not become targets (PRO-8586). Coined names like
+# sshdir still count. Path-like tokens are never treated as English here.
 #
 # Args:
 #   word: Token taken from after the cue of.
@@ -1524,7 +1524,7 @@ _t2t_is_of_cue_english_noun() {
   local w="${1:l}"
   _t2t_is_path_like_token "$1" && return 1
   case "$w" in
-    meetings|meeting|seconds|second|minutes|minute|hours|hour|days|day|times|time|lines|line|rows|row|hosts|host|users|user|items|item|entries|entry|records|record|results|result|values|value|keys|key|names|name|data|info|text|content|size|count|number|numbers|list|lists|group|groups|set|sets|part|parts|type|types|level|levels|mode|modes|state|states|error|errors|warning|warnings|message|messages|event|events|access|login|logins|fail|fails|failed|success|start|end|top|bottom|left|right|side|sides|way|ways|case|cases|consecutive|tasks|task|images|image|objects|object|fields|field|columns|column|words|word|bytes|byte|ports|port|processes|process|listeners|listener|interfaces|interface|offsets|offset|zones|zone|runs|run|streaks|streak|lengths|length|calendars|calendar)
+    meetings|meeting|seconds|second|minutes|minute|hours|hour|days|day|times|time|lines|line|rows|row|hosts|host|users|user|items|item|entries|entry|records|record|results|result|values|value|keys|key|names|name|data|info|text|content|size|count|number|numbers|list|lists|group|groups|set|sets|part|parts|type|types|level|levels|mode|modes|state|states|error|errors|warning|warnings|message|messages|event|events|access|login|logins|fail|fails|failed|success|start|end|top|bottom|left|right|side|sides|way|ways|case|cases|consecutive|tasks|task|images|image|objects|object|fields|field|columns|column|words|word|bytes|byte|ports|port|processes|process|listeners|listener|interfaces|interface|offsets|offset|zones|zone|runs|run|streaks|streak|lengths|length|calendars|calendar|amounts|amount|cidr|client|clients|ips|ip|traffic|requests|request|prefixes|prefix|blocks|block|ranges|range|format|form|hits|hit)
       return 0
       ;;
   esac
@@ -2002,7 +2002,7 @@ _t2t_find_prune_delete_conflict() {
 (( ! ${+T2T_TRUSTED_DOMAINS} )) && typeset -g T2T_TRUSTED_DOMAINS=""
 
 # Pinned plugin tag. Keep in sync with PLUGIN_REF in install.sh and .version.
-(( ! ${+T2T_PLUGIN_REF} )) && typeset -g T2T_PLUGIN_REF="v1.2.22"
+(( ! ${+T2T_PLUGIN_REF} )) && typeset -g T2T_PLUGIN_REF="v1.2.23"
 
 # --- PLATFORM DETECTION ---
 # Cached at source time (no repeated forks).
