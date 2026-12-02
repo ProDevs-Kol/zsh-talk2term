@@ -626,6 +626,27 @@ expect_name_warn \
   'find . -type f -print' \
   'client'
 
+# PRO-8586 / 2 Dec daily re-check on v1.2.23 residuals → v1.2.24.
+# of-cue JSON field (children), quantity (two), and "folder of" preposition.
+expect_name_silent \
+  'lsblk.json is lsblk -J output; print the mountpoint and size of every mounted block device at any depth of children, skipping null mountpoints and swap, sorted by mountpoint' \
+  'jq -r '\''[.blockdevices | .. | objects | select(.mountpoint != null and .mountpoint != "[SWAP]") | {mountpoint, size}] | sort_by(.mountpoint) | .[] | [.mountpoint, .size] | @tsv'\'' lsblk.json'
+expect_name_silent \
+  'notes.md has markdown links; keep anything inside fenced code blocks; resolve each link path relative to the folder of the file' \
+  'python3 -c "import pathlib; print(pathlib.Path(\"notes.md\").resolve().parent)"'
+expect_name_silent \
+  'When looking under a named folder for file names that differ only in Unicode NFC versus NFD, walk that folder recursively (for example os.walk('\''names'\'')), group basenames per directory, and print only groups of two or more in the same folder' \
+  'python3 -c "import os; print(list(os.walk('\''names'\'')))"'
+# Still warn for a coined of-cue name and a real under-folder miss.
+expect_name_warn \
+  'fix the permissions of sshdir' \
+  'chmod 700 ~/.ssh' \
+  'sshdir'
+expect_name_warn \
+  'under names list every file' \
+  'find . -type f -print' \
+  'names'
+
 expect_safe 'tmpdir=$(mktemp -d); (cd "$tmpdir" && printf hi >f); rm -rf "$tmpdir"'
 expect_safe 'tmpdir=$(mktemp -d); printf hi >"$tmpdir/f"; rm -rf "$tmpdir"'
 expect_dangerous 'tmpdir=$(mktemp -d); rm -rf /tmp/not-the-var'
