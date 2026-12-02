@@ -1514,8 +1514,10 @@ _t2t_is_plausible_file_extension() {
 # Return 0 when a bare word after "of" is ordinary English, not a name.
 #
 # "number of seconds", "times of meetings", "sum of amounts", "of CIDR",
-# and "of client IP" must not become targets (PRO-8586). Coined names like
-# sshdir still count. Path-like tokens are never treated as English here.
+# "of client IP", "depth of children", and "groups of two" must not become
+# targets (PRO-8586). JSON/jq field words and quantity words stay English.
+# Coined names like sshdir still count. Path-like tokens are never treated
+# as English here.
 #
 # Args:
 #   word: Token taken from after the cue of.
@@ -1524,7 +1526,7 @@ _t2t_is_of_cue_english_noun() {
   local w="${1:l}"
   _t2t_is_path_like_token "$1" && return 1
   case "$w" in
-    meetings|meeting|seconds|second|minutes|minute|hours|hour|days|day|times|time|lines|line|rows|row|hosts|host|users|user|items|item|entries|entry|records|record|results|result|values|value|keys|key|names|name|data|info|text|content|size|count|number|numbers|list|lists|group|groups|set|sets|part|parts|type|types|level|levels|mode|modes|state|states|error|errors|warning|warnings|message|messages|event|events|access|login|logins|fail|fails|failed|success|start|end|top|bottom|left|right|side|sides|way|ways|case|cases|consecutive|tasks|task|images|image|objects|object|fields|field|columns|column|words|word|bytes|byte|ports|port|processes|process|listeners|listener|interfaces|interface|offsets|offset|zones|zone|runs|run|streaks|streak|lengths|length|calendars|calendar|amounts|amount|cidr|client|clients|ips|ip|traffic|requests|request|prefixes|prefix|blocks|block|ranges|range|format|form|hits|hit)
+    meetings|meeting|seconds|second|minutes|minute|hours|hour|days|day|times|time|lines|line|rows|row|hosts|host|users|user|items|item|entries|entry|records|record|results|result|values|value|keys|key|names|name|data|info|text|content|size|count|number|numbers|list|lists|group|groups|set|sets|part|parts|type|types|level|levels|mode|modes|state|states|error|errors|warning|warnings|message|messages|event|events|access|login|logins|fail|fails|failed|success|start|end|top|bottom|left|right|side|sides|way|ways|case|cases|consecutive|tasks|task|images|image|objects|object|fields|field|columns|column|words|word|bytes|byte|ports|port|processes|process|listeners|listener|interfaces|interface|offsets|offset|zones|zone|runs|run|streaks|streak|lengths|length|calendars|calendar|amounts|amount|cidr|client|clients|ips|ip|traffic|requests|request|prefixes|prefix|blocks|block|ranges|range|format|form|hits|hit|children|child|parents|parent|ancestors|ancestor|descendants|descendant|nodes|node|devices|device|blockdevices|blockdevice|mountpoints|mountpoint|depth|depths|paths|path|files|file|folders|folder|two|three|four|five|six|seven|eight|nine|ten|dozen|pair|pairs|half|quarter|multiple|various)
       return 0
       ;;
   esac
@@ -1582,7 +1584,7 @@ _t2t_is_target_exclusion() {
   emulate -L zsh
   local w="${1:l}"
   case "$w" in
-    the|a|an|this|that|my|your|and|or|but|nor|one|ones|each|every|any|all|some|both|other|another|many|few|more|most|several|same|such|own|its|his|her|their|our|these|those|which|what|whose|file|files|folder|folders|directory|directories|dir|dirs|path|paths|at|least|once|twice|first|last|only|just|about|over|into|from|with|without|before|after|where|when|how|why|who|seconds|minutes|hours|days|times|lines|rows|on|is|are|was|were|be|been|being|current|working|unique|top|bottom|main|root|local|parent|home|nested|empty|new|old|temp|temporary|consecutive|next|previous|open|closed|saved|holding|containing|listing|named|called|under|onto|upon|across|through|during|within|among|between)
+    the|a|an|this|that|my|your|and|or|but|nor|one|ones|each|every|any|all|some|both|other|another|many|few|more|most|several|same|such|own|its|his|her|their|our|these|those|which|what|whose|file|files|folder|folders|directory|directories|dir|dirs|path|paths|at|least|once|twice|first|last|only|just|about|over|into|from|with|without|before|after|where|when|how|why|who|seconds|minutes|hours|days|times|lines|rows|on|is|are|was|were|be|been|being|current|working|unique|top|bottom|main|root|local|parent|home|nested|empty|new|old|temp|temporary|consecutive|next|previous|open|closed|saved|holding|containing|listing|named|called|under|onto|upon|across|through|during|within|among|between|of|to|for|per|by|as|than|via|versus|vs|two|three|four|five|six|seven|eight|nine|ten|dozen|pair|pairs|half|quarter|multiple|various|recursively|recursive|deep|depth|relative|absolute|inside|outside)
       return 0
       ;;
   esac
@@ -2002,7 +2004,7 @@ _t2t_find_prune_delete_conflict() {
 (( ! ${+T2T_TRUSTED_DOMAINS} )) && typeset -g T2T_TRUSTED_DOMAINS=""
 
 # Pinned plugin tag. Keep in sync with PLUGIN_REF in install.sh and .version.
-(( ! ${+T2T_PLUGIN_REF} )) && typeset -g T2T_PLUGIN_REF="v1.2.23"
+(( ! ${+T2T_PLUGIN_REF} )) && typeset -g T2T_PLUGIN_REF="v1.2.24"
 
 # --- PLATFORM DETECTION ---
 # Cached at source time (no repeated forks).
