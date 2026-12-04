@@ -2310,7 +2310,8 @@ _t2t_handle() {
   read -k 1 reply
   print
   if [[ "$reply" == [yY] ]]; then
-    print "[talk2term] Executing: $command"
+    # -r: keep literal backslash escapes from the API command (e.g. \n).
+    print -r -- "[talk2term] Executing: $command"
     _t2t_run_returned_command "$command"
   else
     if echo -n "$command" | _t2t_clipboard_copy 2>/dev/null; then
@@ -2363,6 +2364,10 @@ _t2t_run_returned_command() {
 # unquoted < or > was parsed as a redirection before t2t ran.
 if [[ -o interactive && -o zle ]]; then
   _t2t_zle_widget() {
+    # Invalidate the editor display before any prints so output goes to
+    # scrollback. Without -I, accept-line's later reset-prompt can wipe the
+    # Translated Command / Execute output (PRO-7959 VHS evidence).
+    zle -I
     _t2t_handle "$BUFFER"
     if _t2t_is_t2t_buffer "$BUFFER"; then
       BUFFER=""
