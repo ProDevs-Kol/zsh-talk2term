@@ -57,7 +57,7 @@ To use this plugin, you need an API key from [Talk2Term](https://talk2term.prode
    t2t list files
    ```
 
-The installer finishes in a few seconds. A `t2t` request takes about 20 seconds. That wait is the API. Success prints a translated command and `Execute? (y/n):`. The command text can differ. `ls` is typical for `t2t list files`. Answer `n` to cancel. Nothing runs until you answer `y`.
+The installer finishes in a few seconds. The time for an answer depends on the request and the model. Success prints a translated command and `Execute? (y/n):`. The command text can differ. `ls` is typical for `t2t list files`. Answer `n` to cancel. Nothing runs until you answer `y`.
 
 If `~/.talk2term` is missing, `t2t` prints an error and exits non-zero.
 

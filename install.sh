@@ -120,4 +120,4 @@ fi
 
 printf "\nInstallation complete (%s).\n" "$PLUGIN_REF"
 printf "To activate, run: source ~/.zshrc\n"
-printf "A t2t request takes about 5 to 7 seconds. That is the API, not the installer.\n"
+printf "The time for an answer depends on the request and the model.\n"
